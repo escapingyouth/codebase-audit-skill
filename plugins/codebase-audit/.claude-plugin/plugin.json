@@ -1,7 +1,7 @@
 {
   "name": "codebase-audit",
   "description": "Audits a codebase across 15 domains \u2014 architecture, security, privacy, data and API design, scalability, performance, UI/UX, accessibility, SEO, documentation, tech debt, deployment, dependencies, launch readiness, and engineering standards \u2014 against OWASP, WCAG, NIST, ISO and clean-code baselines, producing an evidence-based report with severity ratings and a launch verdict.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Michael Appiah"
   },

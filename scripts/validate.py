@@ -4,13 +4,18 @@ Validate the repository before publishing.
 
 Checks:
   1. Both manifests are valid JSON with required fields
-  2. Manifest versions match each other (a mismatch installs silently stale)
-  3. SKILL.md frontmatter is present, parseable, and within limits
-  4. Every reference file linked from SKILL.md exists
-  5. Every regex in recon.py compiles
-  6. recon.py runs clean against this repository
-  7. Every relative markdown link resolves
-  8. No placeholder values (YOUR_USERNAME / YOUR_NAME) remain
+  2. The marketplace plugin source is a './'-prefixed path that exists, or a
+     valid source object (a bare name fails install: "source: Invalid input")
+  3. Manifest versions match each other (a mismatch installs silently stale)
+  4. SKILL.md frontmatter is present, parseable, and within limits
+  5. Every reference file linked from SKILL.md exists
+  6. Every regex in recon.py compiles
+  7. recon.py runs clean against this repository
+  8. Every relative markdown link resolves
+  9. No placeholder values (YOUR_USERNAME / YOUR_NAME) remain
+
+This does not replace `claude plugin validate .`, which applies the official
+manifest schema the installer uses. Run both before publishing.
 
 Exit code 0 = ready to publish.
 """
@@ -53,7 +58,7 @@ def main() -> int:
     check(entry.get("name") == plugin.get("name"),
           f"plugin name mismatch: marketplace='{entry.get('name')}' plugin='{plugin.get('name')}'")
 
-    # 1b. source must be a './'-prefixed relative path or a source object.
+    # 2. source must be a './'-prefixed relative path or a source object.
     # A bare name like "codebase-audit" is rejected at install with
     # "source: Invalid input" even when metadata.pluginRoot is set.
     src = entry.get("source")
@@ -73,12 +78,12 @@ def main() -> int:
             check(isinstance(src, dict) and "source" in src,
                   f"source object must have a 'source' key: {src!r}")
 
-    # 2. version sync
+    # 3. version sync
     mv, pv = entry.get("version"), plugin.get("version")
     check(mv and pv, "version missing from one or both manifests")
     check(mv == pv, f"VERSION MISMATCH: marketplace={mv} plugin={pv} — this installs stale silently")
 
-    # 3. skill frontmatter
+    # 4. skill frontmatter
     skill_md = SKILL_DIR / "SKILL.md"
     if check(skill_md.exists(), f"missing {skill_md}"):
         text = skill_md.read_text()
@@ -98,11 +103,11 @@ def main() -> int:
                 if n < 200:
                     warnings.append(f"description is only {n} chars — may under-trigger")
 
-        # 4. referenced files exist
+        # 5. referenced files exist
         for rel in sorted(set(re.findall(r"`(references/[\w.-]+\.md|assets/[\w.-]+\.md|scripts/[\w.-]+\.py)`", text))):
             check((SKILL_DIR / rel).exists(), f"SKILL.md references missing file: {rel}")
 
-    # 5. regexes compile
+    # 6. regexes compile
     recon = SKILL_DIR / "scripts" / "recon.py"
     if check(recon.exists(), "missing scripts/recon.py"):
         import importlib.util
@@ -122,7 +127,7 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             errors.append(f"recon.py failed to import: {e}")
 
-        # 6. recon runs end to end
+        # 7. recon runs end to end
         try:
             r = subprocess.run(
                 [sys.executable, str(recon), str(ROOT), "--out", "/tmp/_validate_recon"],
@@ -131,7 +136,7 @@ def main() -> int:
         except subprocess.SubprocessError as e:
             errors.append(f"recon.py failed to run: {e}")
 
-    # 7. relative markdown links resolve
+    # 8. relative markdown links resolve
     for md in sorted(ROOT.rglob("*.md")):
         if ".git" in md.parts:
             continue
@@ -140,7 +145,7 @@ def main() -> int:
             check(target.exists(),
                   f"broken link in {md.relative_to(ROOT)}: {m.group(1)}")
 
-    # 8. placeholders
+    # 9. placeholders
     for f in [MARKET, PLUGIN, ROOT / "README.md", ROOT / "LICENSE"]:
         if f.exists() and re.search(r"YOUR_(USERNAME|NAME)|you@example\.com", f.read_text()):
             warnings.append(f"placeholder value still present in {f.relative_to(ROOT)}")

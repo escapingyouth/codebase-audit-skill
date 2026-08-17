@@ -39,8 +39,28 @@ auditor attention and erodes trust in the whole output. Before adding one:
 Run the validation locally before pushing:
 
 ```bash
-python3 scripts/validate.py
+python3 scripts/validate.py       # repo-specific checks
+claude plugin validate .          # official manifest schema
 ```
+
+Run **both**. `validate.py` covers what the schema cannot know — version sync between the
+two manifests, reference files existing, every recon regex compiling, links resolving.
+`claude plugin validate` covers the reverse: it is the same schema the installer applies,
+so it catches manifest errors that would otherwise surface only as a failed install.
+
+## Manifest rules that bite
+
+**Plugin `source` must start with `./`.** The marketplace entry's `source` is
+`./plugins/codebase-audit`, resolved from the repository root — not from the
+`.claude-plugin/` directory that contains `marketplace.json`. A bare name is rejected at
+install with `plugins.0.source: Invalid input`.
+
+The [marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces)
+describes a `metadata.pluginRoot` shortcut that appears to allow `"source": "codebase-audit"`.
+It does not: as of Claude Code 2.1.232 `pluginRoot` only prepends to an already
+`./`-prefixed path, and a bare string fails schema validation before `pluginRoot` is ever
+applied. This repository therefore uses one explicit path and no `pluginRoot`. Don't
+reintroduce it — `validate.py` warns if you do.
 
 ## Testing a change
 
@@ -49,6 +69,10 @@ python3 scripts/validate.py
 /plugin install codebase-audit@codebase-audit-marketplace
 /reload-plugins
 ```
+
+If you have previously installed from the published marketplace, refresh the cached
+catalog first with `/plugin marketplace update codebase-audit-marketplace`, otherwise you
+are testing the last published manifest rather than your working copy.
 
 Then run the skill against a repository you know well. Ground truth is the only way to
 tell whether a change improved accuracy or just added volume.

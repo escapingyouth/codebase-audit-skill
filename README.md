@@ -81,11 +81,13 @@ Scope it if the repo is large — a whole-repo deep pass isn't achievable in one
 
 ## Recon script
 
-`scripts/recon.py` inventories a repository and produces grep leads across every domain. It is read-only, makes no network calls, and executes nothing from the target repo.
+`recon.py` inventories a repository and produces grep leads across every domain. It is read-only, makes no network calls, and executes nothing from the target repo. It ships inside the skill, so the path differs depending on where you run it from — from a clone of this repository:
 
 ```bash
-python3 scripts/recon.py /path/to/repo --out /tmp/recon
+python3 plugins/codebase-audit/skills/codebase-audit/scripts/recon.py /path/to/repo --out /tmp/recon
 ```
+
+From an installed skill directory, or anywhere the skill root is the working directory, it is simply `scripts/recon.py` — which is how `SKILL.md` and the reference files refer to it.
 
 Outputs `recon.md` (human summary) and `recon.json` (structured): languages and line counts, manifests and lockfiles, CI and infrastructure files, test-to-source ratio, documentation presence, git change hotspots, Conventional Commits adherence, SemVer tag shape, presence checks where absence is the signal, and ~90 pattern leads.
 
@@ -105,6 +107,27 @@ Deliberate limits, documented in each reference file:
 - It will not recommend a rewrite
 
 Where a control might exist outside the repository — a WAF, platform backups, cloud IAM — it raises a `Question` finding rather than a false positive.
+
+## Repository layout
+
+```
+.claude-plugin/marketplace.json     marketplace catalog — one entry, source ./plugins/codebase-audit
+plugins/codebase-audit/
+├── .claude-plugin/plugin.json      plugin manifest
+└── skills/codebase-audit/          the skill itself — this directory is what gets installed
+    ├── SKILL.md                    workflow, domain routing, severity scale, finding format
+    ├── README.md                   skill internals: file map, how to extend it
+    ├── references/                 13 reference files covering 15 domains, loaded on demand
+    ├── scripts/recon.py            read-only repo inventory
+    └── assets/report-template.md   fixed report structure
+dist/codebase-audit.skill           packaged skill for Claude.ai upload
+scripts/validate.py                 pre-publish validation
+scripts/setup.sh                    one-time placeholder replacement for forks
+```
+
+Editing the skill's behavior means editing `plugins/codebase-audit/skills/codebase-audit/` — see the [skill internals README](plugins/codebase-audit/skills/codebase-audit/README.md) for the file map, reference-file anatomy, and the design decisions that are load-bearing.
+
+The two nested `.claude-plugin/` directories are not redundant: the outer one is the marketplace catalog, the inner one is the plugin manifest. Plugin `source` paths in the catalog resolve from the repository root, not from `.claude-plugin/`.
 
 ## Contributing
 
