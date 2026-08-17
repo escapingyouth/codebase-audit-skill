@@ -16,6 +16,17 @@ OWASP Top 10 changed in 2025, WCAG 2.2 became ISO/IEC 40500:2025, NIST SP 800-63
 inverted two decades of password advice, RFC 7807 was obsoleted by RFC 9457. If you add
 or update a citation, verify it against the primary source and note when you checked.
 
+## Adding a domain
+
+Four steps, and step 3 is the one people miss:
+
+1. Create `references/<domain>.md` following the anatomy in the skill README
+2. Add a row to the routing table in `SKILL.md`
+3. Add the matching section to `assets/report-template.md` **in the same position** —
+   the validator does not check this alignment, and a mismatch means the auditor works
+   in one order and writes the report in another
+4. Cross-reference from any overlapping domain so findings get reported once
+
 ## Adding recon patterns
 
 Patterns in `scripts/recon.py` produce *leads*, not findings. A noisy pattern costs the

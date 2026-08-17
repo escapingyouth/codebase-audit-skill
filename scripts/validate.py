@@ -9,7 +9,8 @@ Checks:
   4. Every reference file linked from SKILL.md exists
   5. Every regex in recon.py compiles
   6. recon.py runs clean against this repository
-  7. No placeholder values (YOUR_USERNAME / YOUR_NAME) remain
+  7. Every relative markdown link resolves
+  8. No placeholder values (YOUR_USERNAME / YOUR_NAME) remain
 
 Exit code 0 = ready to publish.
 """
@@ -110,7 +111,16 @@ def main() -> int:
         except subprocess.SubprocessError as e:
             errors.append(f"recon.py failed to run: {e}")
 
-    # 7. placeholders
+    # 7. relative markdown links resolve
+    for md in sorted(ROOT.rglob("*.md")):
+        if ".git" in md.parts:
+            continue
+        for m in re.finditer(r"\]\((?!https?://|#|mailto:)([^)]+)\)", md.read_text()):
+            target = (md.parent / m.group(1).split("#")[0]).resolve()
+            check(target.exists(),
+                  f"broken link in {md.relative_to(ROOT)}: {m.group(1)}")
+
+    # 8. placeholders
     for f in [MARKET, PLUGIN, ROOT / "README.md", ROOT / "LICENSE"]:
         if f.exists() and re.search(r"YOUR_(USERNAME|NAME)|you@example\.com", f.read_text()):
             warnings.append(f"placeholder value still present in {f.relative_to(ROOT)}")
