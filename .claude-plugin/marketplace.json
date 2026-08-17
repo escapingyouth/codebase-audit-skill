@@ -1,0 +1,43 @@
+{
+  "name": "codebase-audit-marketplace",
+  "owner": {
+    "name": "YOUR_NAME",
+    "email": "you@example.com"
+  },
+  "metadata": {
+    "description": "Standards-based codebase auditing for Claude",
+    "version": "1.0.0",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "codebase-audit",
+      "source": "codebase-audit",
+      "description": "Audits a codebase across 15 domains \u2014 architecture, security, privacy, data and API design, scalability, performance, UI/UX, accessibility, SEO, documentation, tech debt, deployment, dependencies, launch readiness, and engineering standards \u2014 against OWASP, WCAG, NIST, ISO and clean-code baselines, producing an evidence-based report with severity ratings and a launch verdict.",
+      "version": "1.0.0",
+      "author": {
+        "name": "YOUR_NAME"
+      },
+      "category": "code-quality",
+      "tags": [
+        "audit",
+        "security",
+        "owasp",
+        "accessibility",
+        "wcag",
+        "code-review",
+        "launch-readiness",
+        "technical-debt",
+        "seo",
+        "privacy",
+        "clean-code"
+      ],
+      "keywords": [
+        "audit",
+        "code review",
+        "security review",
+        "production readiness"
+      ]
+    }
+  ]
+}

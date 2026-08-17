@@ -1,0 +1,20 @@
+{
+  "name": "codebase-audit",
+  "description": "Audits a codebase across 15 domains \u2014 architecture, security, privacy, data and API design, scalability, performance, UI/UX, accessibility, SEO, documentation, tech debt, deployment, dependencies, launch readiness, and engineering standards \u2014 against OWASP, WCAG, NIST, ISO and clean-code baselines, producing an evidence-based report with severity ratings and a launch verdict.",
+  "version": "1.0.0",
+  "author": {
+    "name": "YOUR_NAME"
+  },
+  "homepage": "https://github.com/YOUR_USERNAME/codebase-audit-skill",
+  "repository": "https://github.com/YOUR_USERNAME/codebase-audit-skill",
+  "license": "MIT",
+  "keywords": [
+    "audit",
+    "security",
+    "owasp",
+    "wcag",
+    "accessibility",
+    "code-quality",
+    "launch-readiness"
+  ]
+}
