@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report security issues privately via GitHub's [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)
-on this repository, or by email to you@example.com. Please do not open a public issue.
+on this repository, or by email to mke.appiah@gmail.com. Please do not open a public issue.
 
 ## Scope
 

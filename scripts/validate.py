@@ -53,6 +53,26 @@ def main() -> int:
     check(entry.get("name") == plugin.get("name"),
           f"plugin name mismatch: marketplace='{entry.get('name')}' plugin='{plugin.get('name')}'")
 
+    # 1b. source must be a './'-prefixed relative path or a source object.
+    # A bare name like "codebase-audit" is rejected at install with
+    # "source: Invalid input" even when metadata.pluginRoot is set.
+    src = entry.get("source")
+    if check(src is not None, "marketplace entry missing 'source'"):
+        if isinstance(src, str):
+            if check(src.startswith("./"),
+                     f"source must start with './': {src!r}"):
+                target = ROOT / src
+                check(target.is_dir(), f"source path does not exist: {src}")
+                check((target / ".claude-plugin" / "plugin.json").exists(),
+                      f"source has no .claude-plugin/plugin.json: {src}")
+            if "pluginRoot" in market.get("metadata", {}):
+                warnings.append(
+                    "metadata.pluginRoot is set alongside a relative source — "
+                    "prefer one explicit path to avoid double-prepending")
+        else:
+            check(isinstance(src, dict) and "source" in src,
+                  f"source object must have a 'source' key: {src!r}")
+
     # 2. version sync
     mv, pv = entry.get("version"), plugin.get("version")
     check(mv and pv, "version missing from one or both manifests")

@@ -45,7 +45,7 @@ Verified current as of August 2026. Standards move — check versions before rel
 ### Claude Code
 
 ```bash
-/plugin marketplace add YOUR_USERNAME/codebase-audit-skill
+/plugin marketplace add escapingyouth/codebase-audit-skill
 /plugin install codebase-audit@codebase-audit-marketplace
 ```
 
@@ -60,7 +60,7 @@ Download [`dist/codebase-audit.skill`](dist/codebase-audit.skill) and upload it 
 ### Manual (any environment that reads `~/.claude/skills`)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/codebase-audit-skill.git
+git clone https://github.com/escapingyouth/codebase-audit-skill.git
 mkdir -p ~/.claude/skills
 cp -r codebase-audit-skill/plugins/codebase-audit/skills/codebase-audit ~/.claude/skills/
 ```

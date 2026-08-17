@@ -29,5 +29,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   git hotspot analysis, Conventional Commits and SemVer detection
 - `assets/report-template.md` — fixed report structure for diffable repeat audits
 
-[Unreleased]: https://github.com/YOUR_USERNAME/codebase-audit-skill/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/YOUR_USERNAME/codebase-audit-skill/releases/tag/v1.0.0
+[Unreleased]: https://github.com/escapingyouth/codebase-audit-skill/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/escapingyouth/codebase-audit-skill/releases/tag/v1.0.0
